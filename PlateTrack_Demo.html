@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PlateTrack — Jewelry Design Plate Tracking (Demo)</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{
+    --gold:#C9A227; --gold-dark:#A8821B; --gold-soft:#F4ECD2;
+    --ink:#1C1A17; --sidebar:#16140F; --sidebar-hover:#26221A;
+    --bg:#F5F4F1; --card:#FFFFFF; --line:#E7E4DD; --muted:#8A8578;
+    --green:#2E9E5B; --green-bg:#E4F4EB;
+    --blue:#2D6CDF; --blue-bg:#E5EDFB;
+    --red:#D5453B; --red-bg:#FBE7E5;
+    --amber:#C9821F; --amber-bg:#FBEFD9;
+    --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+    --shadow-lg:0 8px 24px rgba(0,0,0,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,select{font-family:inherit}
+  /* ---------- Login ---------- */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#2a2418,#16140F 70%)}
+  .login-card{background:var(--card);width:380px;max-width:92vw;border-radius:16px;box-shadow:var(--shadow-lg);padding:40px 34px;text-align:center}
+  .brand-badge{width:64px;height:64px;border-radius:16px;margin:0 auto 18px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 16px rgba(201,162,39,.35)}
+  .login-card h1{font-size:22px;letter-spacing:-.3px}
+  .login-card .sub{color:var(--muted);font-size:13px;margin:6px 0 26px}
+  .field{text-align:left;margin-bottom:16px}
+  .field label{display:block;font-size:12px;font-weight:600;color:#5c584d;margin-bottom:6px}
+  .field input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#FAFAF8}
+  .field input:focus{outline:none;border-color:var(--gold);background:#fff}
+  .btn-primary{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#fff;font-weight:700;font-size:14px;border-radius:10px;letter-spacing:.3px;box-shadow:0 4px 12px rgba(201,162,39,.3)}
+  .btn-primary:hover{filter:brightness(1.05)}
+  .login-hint{margin-top:18px;font-size:11.5px;color:var(--muted);background:#FAF7EC;border:1px dashed var(--line);border-radius:8px;padding:9px}
+  /* ---------- Layout ---------- */
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:236px;background:var(--sidebar);color:#cfc8b8;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0}
+  .sb-brand{display:flex;align-items:center;gap:11px;padding:20px 20px 18px;border-bottom:1px solid #2a2519}
+  .sb-brand .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:19px}
+  .sb-brand .nm{font-weight:800;color:#fff;font-size:16px;letter-spacing:-.2px}
+  .sb-brand .nm small{display:block;font-weight:500;color:var(--gold);font-size:10px;letter-spacing:1.5px}
+  .nav{padding:14px 12px;flex:1}
+  .nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:9px;color:#bcb5a4;font-size:14px;font-weight:600;text-align:left;margin-bottom:3px}
+  .nav-item .ic{font-size:17px;width:20px;text-align:center}
+  .nav-item:hover{background:var(--sidebar-hover);color:#fff}
+  .nav-item.active{background:linear-gradient(135deg,rgba(201,162,39,.22),rgba(201,162,39,.08));color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+  .sb-user{padding:14px 18px;border-top:1px solid #2a2519;display:flex;align-items:center;gap:10px}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--gold-soft);color:var(--gold-dark);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .sb-user .info{font-size:12.5px;line-height:1.3}
+  .sb-user .info b{color:#fff;display:block}
+  .sb-user .info span{color:var(--muted)}
+  .logout{margin-left:auto;color:var(--muted);font-size:16px}
+  .logout:hover{color:#fff}
+  .main{margin-left:236px;flex:1;min-width:0}
+  .topbar{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;position:sticky;top:0;z-index:5}
+  .topbar h2{font-size:18px;font-weight:700;letter-spacing:-.3px}
+  .topbar .crumb{color:var(--muted);font-size:13px;margin-left:2px}
+  .topbar .spacer{flex:1}
+  .pill-scan{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;padding:9px 15px;border-radius:9px;font-size:13px;font-weight:600}
+  .pill-scan:hover{background:#000}
+  .content{padding:26px 28px 48px}
+  /* ---------- KPI tiles ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:22px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi .ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+  .kpi .num{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}
+  .kpi .lbl{font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:600}
+  .kpi .sub{font-size:11px;color:#a8a294;margin-top:2px}
+  /* ---------- Cards / charts ---------- */
+  .row2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+  .panel h3{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .panel h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+  .bar-row .bl{width:120px;font-size:12.5px;color:#5c584d;font-weight:600}
+  .bar-track{flex:1;height:9px;background:#F0EEE8;border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--gold-dark))}
+  .bar-row .bv{width:34px;text-align:right;font-size:12.5px;font-weight:700;color:var(--ink)}
+  .donut-wrap{display:flex;align-items:center;gap:22px}
+  .legend{display:flex;flex-direction:column;gap:11px}
+  .legend .li{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600}
+  .legend .sw{width:11px;height:11px;border-radius:3px}
+  .legend .lv{margin-left:auto;color:var(--muted);font-weight:700}
+  .feed .fi{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #F2F0EA}
+  .feed .fi:last-child{border-bottom:none}
+  .feed .fdot{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .feed .ft{font-size:13px;line-height:1.4}
+  .feed .ft b{font-weight:700}
+  .feed .fm{font-size:11px;color:var(--muted);margin-top:1px}
+  /* ---------- Status chips ---------- */
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:700}
+  .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .chip.Available{color:var(--green);background:var(--green-bg)}
+  .chip.Issued{color:var(--blue);background:var(--blue-bg)}
+  .chip.Overdue{color:var(--red);background:var(--red-bg)}
+  .chip.Transferred{color:var(--amber);background:var(--amber-bg)}
+  /* ---------- Plate table ---------- */
+  .toolbar{display:flex;gap:12px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+  .search{flex:1;min-width:220px;display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .search input{border:none;outline:none;flex:1;font-size:14px;background:none}
+  .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{padding:9px 14px;font-size:12.5px;font-weight:600;color:#6b6658}
+  .seg button.on{background:var(--ink);color:#fff}
+  .tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;padding:13px 16px;background:#FAF9F6;border-bottom:1px solid var(--line)}
+  tbody td{padding:13px 16px;font-size:13.5px;border-bottom:1px solid #F2F0EA;vertical-align:middle}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#FBFAF6}
+  tbody tr:last-child td{border-bottom:none}
+  .thumb{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;flex-shrink:0}
+  .cell-plate{display:flex;align-items:center;gap:12px}
+  .cell-plate .pn{font-weight:700}
+  .cell-plate .pc{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .muted{color:var(--muted)}
+  .empty{padding:48px;text-align:center;color:var(--muted)}
+  /* ---------- Detail ---------- */
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:16px}
+  .back:hover{color:var(--ink)}
+  .detail-grid{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+  .plate-hero{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .hero-img{height:190px;display:flex;align-items:center;justify-content:center;font-size:74px;color:#fff;position:relative}
+  .barcode{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#fff;padding:5px 8px 3px;border-radius:5px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .barcode .stripes{height:26px;width:120px;background:repeating-linear-gradient(90deg,#111 0,#111 2px,#fff 2px,#fff 3px,#111 3px,#111 4px,#fff 4px,#fff 6px)}
+  .barcode .bc{font-size:9px;font-family:ui-monospace,monospace;letter-spacing:1px;margin-top:2px;color:#111}
+  .hero-body{padding:18px}
+  .hero-body h2{font-size:18px;letter-spacing:-.3px}
+  .hero-body .hc{font-size:12px;color:var(--muted);font-family:ui-monospace,monospace;margin:3px 0 12px}
+  .spec{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F2F0EA;font-size:13px}
+  .spec:last-child{border-bottom:none}
+  .spec .k{color:var(--muted)}
+  .spec .v{font-weight:600}
+  .act-row{display:flex;gap:10px;margin-top:16px}
+  .btn-act{flex:1;padding:11px;border-radius:10px;font-weight:700;font-size:13px}
+  .btn-issue{background:var(--blue);color:#fff}
+  .btn-return{background:var(--green);color:#fff}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  /* timeline */
+  .timeline{position:relative;padding-left:8px}
+  .tl{display:flex;gap:14px;padding-bottom:20px;position:relative}
+  .tl:not(:last-child)::before{content:"";position:absolute;left:15px;top:30px;bottom:-2px;width:2px;background:#EDEAE2}
+  .tl .tdot{width:32px;height:32px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;z-index:1}
+  .tl .tc{flex:1;padding-top:2px}
+  .tl .th{font-size:13.5px;font-weight:700}
+  .tl .ts{font-size:12.5px;color:#6b6658;margin-top:2px}
+  .tl .tm{font-size:11.5px;color:var(--muted);margin-top:3px}
+  /* ---------- Issue/Return ---------- */
+  .scan-stage{max-width:560px;margin:0 auto}
+  .scan-box{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:26px;text-align:center}
+  .scan-ring{width:88px;height:88px;border-radius:50%;margin:6px auto 16px;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:38px;border:3px dashed var(--gold)}
+  .scan-input{display:flex;gap:10px;margin:18px 0 6px}
+  .scan-input input{flex:1;padding:13px 16px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:ui-monospace,monospace;letter-spacing:1px;background:#FAFAF8;text-align:center}
+  .scan-input input:focus{outline:none;border-color:var(--gold);background:#fff}
+  .btn-dark{background:var(--ink);color:#fff;font-weight:700;padding:0 18px;border-radius:10px;font-size:13px}
+  .btn-dark:hover{background:#000}
+  .scan-or{font-size:11.5px;color:var(--muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:1px}
+  .matched{margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .matched-head{display:flex;align-items:center;gap:14px;padding:16px;background:#FBFAF6;border-bottom:1px solid var(--line)}
+  .matched-head .mn{font-weight:700;font-size:15px}
+  .matched-head .mc{font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}
+  .matched-body{padding:16px}
+  .matched-body label{font-size:12px;font-weight:600;color:#5c584d;display:block;margin-bottom:7px}
+  .matched-body select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;margin-bottom:14px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 22px;border-radius:11px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;z-index:50;animation:pop .25s ease}
+  .toast .tk{color:var(--gold)}
+  @media(max-width:1080px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.row2,.detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo} = React;
+
+/* ============ MOCK DATA ============ */
+const EMPLOYEES = ["Ravi Kumar","Priya Nair","Arjun Mehta","Sneha Reddy","Imran Shaikh","Lakshmi Iyer","Vikram Singh","Deepa Joshi"];
+
+const GRADIENTS = [
+  "linear-gradient(135deg,#C9A227,#8A6D12)","linear-gradient(135deg,#B76E79,#7A3B47)",
+  "linear-gradient(135deg,#4A7C9E,#2A4A63)","linear-gradient(135deg,#6E8B3D,#445A22)",
+  "linear-gradient(135deg,#9B5DE5,#5B2A8C)","linear-gradient(135deg,#D08C3C,#8A5618)",
+  "linear-gradient(135deg,#2E9E8F,#155F55)","linear-gradient(135deg,#C85A54,#86322D)",
+];
+const ICONS = ["💍","📿","⛓️","👑","🪬","💎","🧿","🔱"];
+
+function pick(arr,i){return arr[i%arr.length];}
+
+const RAW = [
+  ["DP-1001","Bridal Necklace Set","Necklace","22K Gold","148.5 g","Issued","Priya Nair","Vault A · R2 · S4"],
+  ["DP-1002","Antique Bangle Pair","Bangle","22K Gold","96.2 g","Available","—","Vault A · R1 · S2"],
+  ["DP-1003","Peacock Jhumka Mould","Earring","18K Gold","22.8 g","Available","—","Vault B · R4 · S1"],
+  ["DP-1004","Temple Haram Master","Necklace","22K Gold","210.0 g","Overdue","Ravi Kumar","Vault A · R3 · S6"],
+  ["DP-1005","Diamond Ring Casting","Ring","18K Gold","8.4 g","Issued","Arjun Mehta","Vault C · R1 · S3"],
+  ["DP-1006","Kundan Choker Plate","Necklace","22K Gold","132.7 g","Available","—","Vault B · R2 · S5"],
+  ["DP-1007","Filigree Pendant Die","Pendant","18K Gold","14.1 g","Transferred","Sneha Reddy","Vault C · R2 · S2"],
+  ["DP-1008","Maharani Kada Mould","Bangle","22K Gold","118.9 g","Available","—","Vault A · R1 · S7"],
+  ["DP-1009","Lotus Nose Pin Die","Nose Pin","18K Gold","3.2 g","Available","—","Vault B · R5 · S4"],
+  ["DP-1010","Polki Tikka Master","Headpiece","22K Gold","41.6 g","Issued","Lakshmi Iyer","Vault C · R3 · S1"],
+  ["DP-1011","Mango Mala Casting","Necklace","22K Gold","176.3 g","Overdue","Vikram Singh","Vault A · R2 · S8"],
+  ["DP-1012","Jadau Bracelet Plate","Bracelet","18K Gold","34.5 g","Available","—","Vault B · R3 · S3"],
+  ["DP-1013","Navratna Ring Die","Ring","22K Gold","11.7 g","Available","—","Vault C · R1 · S6"],
+  ["DP-1014","Bridal Waistbelt Master","Waist Belt","22K Gold","298.4 g","Issued","Deepa Joshi","Vault A · R4 · S2"],
+];
+
+function buildPlates(){
+  return RAW.map((r,i)=>{
+    const [code,name,category,material,weight,status,holder,location]=r;
+    const created = `2025-${String(2+(i%9)).padStart(2,"0")}-${String(3+(i%24)).padStart(2,"0")}`;
+    const history=[{action:"Created",by:"System",who:"Store Keeper",when:created+" · 09:14",note:`Registered with design code ${code}`}];
+    history.push({action:"Barcode",by:"Imran Shaikh",who:"Store Keeper",when:created+" · 09:21",note:"Code128 label generated & printed"});
+    if(status==="Issued"||status==="Overdue")
+      history.push({action:"Issued",by:holder,who:"Designer",when:`2026-05-${String(10+(i%18)).padStart(2,"0")} · 11:05`,note:`Checked out to ${holder}`});
+    if(status==="Transferred")
+      history.push({action:"Transferred",by:holder,who:"Designer",when:`2026-05-2${i%9} · 14:32`,note:`Transferred to ${holder} (mgr approved)`});
+    if(status==="Available"&&i%2===0)
+      history.push({action:"Returned",by:pick(EMPLOYEES,i),who:"Designer",when:`2026-05-${String(20+(i%8)).padStart(2,"0")} · 16:40`,note:"Returned · condition: Good"});
+    return {id:i+1,code,name,category,material,weight,status,
+      holder:holder==="—"?null:holder,location,created,
+      grad:pick(GRADIENTS,i),icon:pick(ICONS,i),
+      history:history.reverse()};
+  });
+}
+
+/* ============ HELPERS ============ */
+const ACTION_STYLE={
+  Created:{bg:"#EDEAE2",c:"#6b6658",ic:"✦"},
+  Barcode:{bg:"var(--gold-soft)",c:"var(--gold-dark)",ic:"▥"},
+  Issued:{bg:"var(--blue-bg)",c:"var(--blue)",ic:"↗"},
+  Returned:{bg:"var(--green-bg)",c:"var(--green)",ic:"↙"},
+  Transferred:{bg:"var(--amber-bg)",c:"var(--amber)",ic:"⇄"},
+  Overdue:{bg:"var(--red-bg)",c:"var(--red)",ic:"!"},
+};
+
+function Chip({status}){return <span className={"chip "+status}>{status}</span>;}
+
+/* ============ LOGIN ============ */
+function Login({onLogin}){
+  const [u,setU]=useState("admin");const[p,setP]=useState("demo123");
+  return (
+    <div className="login-wrap">
+      <form className="login-card" onSubmit={e=>{e.preventDefault();onLogin();}}>
+        <div className="brand-badge">💎</div>
+        <h1>PlateTrack</h1>
+        <div className="sub">Jewelry Design Plate Tracking System</div>
+        <div className="field"><label>Username</label><input value={u} onChange={e=>setU(e.target.value)} /></div>
+        <div className="field"><label>Password</label><input type="password" value={p} onChange={e=>setP(e.target.value)} /></div>
+        <button className="btn-primary" type="submit">Sign In</button>
+        <div className="login-hint">🔒 Demo build — any credentials work. Data is sample data only.</div>
+      </form>
+    </div>
+  );
+}
+
+/* ============ SIDEBAR ============ */
+function Sidebar({view,setView,onLogout}){
+  const items=[["dashboard","◧","Dashboard"],["plates","▤","Plates"],["issue","⤢","Issue / Return"]];
+  return (
+    <div className="sidebar">
+      <div className="sb-brand"><div className="logo">💎</div><div className="nm">PlateTrack<small>JEWELRY ERP</small></div></div>
+      <div className="nav">
+        {items.map(([k,ic,lbl])=>(
+          <button key={k} className={"nav-item"+(view===k?" active":"")} onClick={()=>setView(k)}>
+            <span className="ic">{ic}</span>{lbl}
+          </button>
+        ))}
+      </div>
+      <div className="sb-user">
+        <div className="avatar">AD</div>
+        <div className="info"><b>Admin User</b><span>Administrator</span></div>
+        <button className="logout" title="Log out" onClick={onLogout}>⏻</button>
+      </div>
+    </div>
+  );
+}
+
+/* ============ DASHBOARD ============ */
+function Dashboard({plates,openPlate}){
+  const total=plates.length;
+  const available=plates.filter(p=>p.status==="Available").length;
+  const issued=plates.filter(p=>p.status==="Issued").length;
+  const overdue=plates.filter(p=>p.status==="Overdue").length;
+  const transferred=plates.filter(p=>p.status==="Transferred").length;
+
+  const kpis=[
+    {n:total,l:"Total Plates",s:"Registered in system",ic:"▤",bg:"var(--gold-soft)",c:"var(--gold-dark)"},
+    {n:available,l:"Available",s:"In storage, ready",ic:"✓",bg:"var(--green-bg)",c:"var(--green)"},
+    {n:issued,l:"Issued",s:"With employees",ic:"↗",bg:"var(--blue-bg)",c:"var(--blue)"},
+    {n:overdue,l:"Overdue",s:"Past return date",ic:"!",bg:"var(--red-bg)",c:"var(--red)"},
+    {n:transferred,l:"Transferred",s:"Pending re-store",ic:"⇄",bg:"var(--amber-bg)",c:"var(--amber)"},
+  ];
+
+  const byCat={};
+  plates.forEach(p=>{byCat[p.category]=(byCat[p.category]||0)+1;});
+  const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxCat=Math.max(...cats.map(c=>c[1]));
+
+  const statusData=[
+    {k:"Available",v:available,c:"var(--green)"},
+    {k:"Issued",v:issued,c:"var(--blue)"},
+    {k:"Overdue",v:overdue,c:"var(--red)"},
+    {k:"Transferred",v:transferred,c:"var(--amber)"},
+  ];
+  // donut
+  const circ=2*Math.PI*52;let off=0;
+  const segs=statusData.map(s=>{const frac=s.v/total;const seg={...s,dash:frac*circ,off:off};off+=frac*circ;return seg;});
+
+  const recent=plates.flatMap(p=>p.history.map(h=>({...h,plate:p}))).filter(h=>["Issued","Returned","Transferred"].includes(h.action)).slice(0,6);
+
+  return (
+    <div>
+      <div className="kpi-grid">
+        {kpis.map((k,i)=>(
+          <div className="kpi" key={i}>
+            <div className="ico" style={{background:k.bg,color:k.c}}>{k.ic}</div>
+            <div className="num">{k.n.toLocaleString()}</div>
+            <div className="lbl">{k.l}</div>
+            <div className="sub">{k.s}</div>
+          </div>
+        ))}
+      </div>
+      <div className="row2">
+        <div className="panel">
+          <h3><span className="dot"></span>Plates by Category</h3>
+          {cats.map(([c,v])=>(
+            <div className="bar-row" key={c}>
+              <div className="bl">{c}</div>
+              <div className="bar-track"><div className="bar-fill" style={{width:(v/maxCat*100)+"%"}}></div></div>
+              <div className="bv">{v}</div>
+            </div>
+          ))}
+        </div>
+        <div className="panel">
+          <h3><span className="dot"></span>Status Overview</h3>
+          <div className="donut-wrap">
+            <svg width="128" height="128" viewBox="0 0 128 128">
+              <circle cx="64" cy="64" r="52" fill="none" stroke="#F0EEE8" strokeWidth="18"/>
+              {segs.map((s,i)=>(
+                <circle key={i} cx="64" cy="64" r="52" fill="none" stroke={s.c} strokeWidth="18"
+                  strokeDasharray={`${s.dash} ${circ-s.dash}`} strokeDashoffset={-s.off}
+                  transform="rotate(-90 64 64)"/>
+              ))}
+              <text x="64" y="60" textAnchor="middle" fontSize="26" fontWeight="800" fill="#1C1A17">{total}</text>
+              <text x="64" y="78" textAnchor="middle" fontSize="10" fill="#8A8578" fontWeight="600">PLATES</text>
+            </svg>
+            <div className="legend">
+              {statusData.map(s=>(
+                <div className="li" key={s.k}><span className="sw" style={{background:s.c}}></span>{s.k}<span className="lv">{s.v}</span></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="panel">
+        <h3><span className="dot"></span>Recent Activity</h3>
+        <div className="feed">
+          {recent.map((h,i)=>{const st=ACTION_STYLE[h.action];return (
+            <div className="fi" key={i} onClick={()=>openPlate(h.plate.id)} style={{cursor:"pointer"}}>
+              <div className="fdot" style={{background:st.bg,color:st.c}}>{st.ic}</div>
+              <div>
+                <div className="ft"><b>{h.action}</b> · {h.plate.name} <span className="muted">({h.plate.code})</span></div>
+                <div className="fm">{h.note} · {h.when}</div>
+              </div>
+            </div>
+          );})}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============ PLATE LIST ============ */
+function Plates({plates,openPlate}){
+  const [q,setQ]=useState("");const[filter,setFilter]=useState("All");
+  const filters=["All","Available","Issued","Overdue","Transferred"];
+  const rows=plates.filter(p=>{
+    const m=(p.name+p.code+p.category+(p.holder||"")).toLowerCase().includes(q.toLowerCase());
+    const f=filter==="All"||p.status===filter;
+    return m&&f;
+  });
+  return (
+    <div>
+      <div className="toolbar">
+        <div className="search">
+          <span className="muted">🔍</span>
+          <input placeholder="Search by name, code, category, or holder…" value={q} onChange={e=>setQ(e.target.value)} />
+        </div>
+        <div className="seg">
+          {filters.map(f=><button key={f} className={filter===f?"on":""} onClick={()=>setFilter(f)}>{f}</button>)}
+        </div>
+      </div>
+      <div className="tbl">
+        <table>
+          <thead><tr><th>Plate</th><th>Category</th><th>Material</th><th>Weight</th><th>Status</th><th>Holder</th><th>Location</th></tr></thead>
+          <tbody>
+            {rows.map(p=>(
+              <tr key={p.id} onClick={()=>openPlate(p.id)}>
+                <td><div className="cell-plate">
+                  <div className="thumb" style={{background:p.grad}}>{p.icon}</div>
+                  <div><div className="pn">{p.name}</div><div className="pc">{p.code}</div></div>
+                </div></td>
+                <td>{p.category}</td>
+                <td>{p.material}</td>
+                <td>{p.weight}</td>
+                <td><Chip status={p.status}/></td>
+                <td>{p.holder||<span className="muted">—</span>}</td>
+                <td className="muted">{p.location}</td>
+              </tr>
+            ))}
+            {rows.length===0&&<tr><td colSpan="7"><div className="empty">No plates match your search.</div></td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* ============ PLATE DETAIL ============ */
+function PlateDetail({plate,back,onIssue,onReturn}){
+  return (
+    <div>
+      <button className="back" onClick={back}>← Back to plates</button>
+      <div className="detail-grid">
+        <div className="plate-hero">
+          <div className="hero-img" style={{background:plate.grad}}>
+            {plate.icon}
+            <div className="barcode"><div className="stripes"></div><div className="bc">{plate.code}</div></div>
+          </div>
+          <div className="hero-body">
+            <h2>{plate.name}</h2>
+            <div className="hc">{plate.code}</div>
+            <div className="spec"><span className="k">Status</span><span className="v"><Chip status={plate.status}/></span></div>
+            <div className="spec"><span className="k">Category</span><span className="v">{plate.category}</span></div>
+            <div className="spec"><span className="k">Material</span><span className="v">{plate.material}</span></div>
+            <div className="spec"><span className="k">Weight</span><span className="v">{plate.weight}</span></div>
+            <div className="spec"><span className="k">Location</span><span className="v">{plate.location}</span></div>
+            <div className="spec"><span className="k">Current Holder</span><span className="v">{plate.holder||"In storage"}</span></div>
+            <div className="spec"><span className="k">Registered</span><span className="v">{plate.created}</span></div>
+            <div className="act-row">
+              {(plate.status==="Available")
+                ? <button className="btn-act btn-issue" onClick={()=>onIssue(plate)}>↗ Issue Plate</button>
+                : <button className="btn-act btn-return" onClick={()=>onReturn(plate)}>↙ Return Plate</button>}
+              <button className="btn-act btn-ghost">▥ Print Label</button>
+            </div>
+          </div>
+        </div>
+        <div className="panel">
+          <h3><span className="dot"></span>Movement History</h3>
+          <div className="timeline">
+            {plate.history.map((h,i)=>{const st=ACTION_STYLE[h.action]||ACTION_STYLE.Created;return (
+              <div className="tl" key={i}>
+                <div className="tdot" style={{background:st.bg,color:st.c}}>{st.ic}</div>
+                <div className="tc">
+                  <div className="th">{h.action}</div>
+                  <div className="ts">{h.note}</div>
+                  <div className="tm">{h.by} · {h.when}</div>
+                </div>
+              </div>
+            );})}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============ ISSUE / RETURN ============ */
+function IssueReturn({plates,onIssue,onReturn,preScan}){
+  const [code,setCode]=useState(preScan?preScan.code:"");
+  const [matched,setMatched]=useState(preScan||null);
+  const [emp,setEmp]=useState(EMPLOYEES[0]);
+
+  const doScan=(val)=>{
+    const c=(val||"").trim().toUpperCase();
+    let found=plates.find(p=>p.code===c);
+    if(!found){ // simulate scanning a random plate
+      found=plates[Math.floor(Math.random()*plates.length)];
+    }
+    setCode(found.code);setMatched(found);
+  };
+
+  return (
+    <div className="scan-stage">
+      <div className="scan-box">
+        <div className="scan-ring">▥</div>
+        <h3 style={{fontSize:"16px",fontWeight:700}}>Scan a Plate Barcode</h3>
+        <div className="muted" style={{fontSize:"13px",marginTop:"5px"}}>Point the scanner at the plate label, or simulate below.</div>
+        <div className="scan-input">
+          <input placeholder="DP-1001" value={code}
+            onChange={e=>setCode(e.target.value)}
+            onKeyDown={e=>{if(e.key==="Enter")doScan(code);}}/>
+          <button className="btn-dark" onClick={()=>doScan(code)}>Look Up</button>
+        </div>
+        <div className="scan-or">— or —</div>
+        <button className="pill-scan" style={{margin:"4px auto 0",display:"inline-flex"}} onClick={()=>doScan(null)}>⚡ Simulate Scan (random plate)</button>
+
+        {matched && (
+          <div className="matched">
+            <div className="matched-head">
+              <div className="thumb" style={{background:matched.grad,width:"48px",height:"48px",fontSize:"22px"}}>{matched.icon}</div>
+              <div style={{flex:1}}>
+                <div className="mn">{matched.name}</div>
+                <div className="mc">{matched.code} · {matched.weight} · {matched.material}</div>
+              </div>
+              <Chip status={matched.status}/>
+            </div>
+            <div className="matched-body">
+              {(matched.status==="Available") ? (
+                <div>
+                  <label>Issue to employee</label>
+                  <select value={emp} onChange={e=>setEmp(e.target.value)}>
+                    {EMPLOYEES.map(n=><option key={n}>{n}</option>)}
+                  </select>
+                  <button className="btn-primary" onClick={()=>{onIssue(matched,emp);setMatched(null);setCode("");}}>↗ Confirm Issue</button>
+                </div>
+              ) : (
+                <div>
+                  <div className="spec"><span className="k">Currently with</span><span className="v">{matched.holder||"—"}</span></div>
+                  <button className="btn-return btn-act" style={{width:"100%",marginTop:"14px"}} onClick={()=>{onReturn(matched);setMatched(null);setCode("");}}>↙ Confirm Return</button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============ APP ROOT ============ */
+const TITLES={dashboard:["Dashboard","Live overview of all design plates"],plates:["Plates","Master plate registry"],issue:["Issue / Return","Scan-based check-out & check-in"],detail:["Plate Details","Full record & movement history"]};
+
+function App(){
+  const [authed,setAuthed]=useState(false);
+  const [view,setView]=useState("dashboard");
+  const [plates,setPlates]=useState(buildPlates);
+  const [selected,setSelected]=useState(null);
+  const [preScan,setPreScan]=useState(null);
+  const [toast,setToast]=useState(null);
+
+  const flash=(msg)=>{setToast(msg);setTimeout(()=>setToast(null),2600);};
+  const now=()=>{const d=new Date();return d.toISOString().slice(0,10)+" · "+d.toTimeString().slice(0,5);};
+
+  const issuePlate=(plate,employee)=>{
+    const who=employee||EMPLOYEES[0];
+    setPlates(ps=>ps.map(p=>p.id===plate.id?{...p,status:"Issued",holder:who,
+      history:[{action:"Issued",by:who,who:"Designer",when:now(),note:`Checked out to ${who}`},...p.history]}:p));
+    flash(`Issued ${plate.code} to ${who}`);
+  };
+  const returnPlate=(plate)=>{
+    setPlates(ps=>ps.map(p=>p.id===plate.id?{...p,status:"Available",holder:null,
+      history:[{action:"Returned",by:plate.holder||"—",who:"Designer",when:now(),note:"Returned · condition: Good"},...p.history]}:p));
+    flash(`${plate.code} returned to storage`);
+  };
+
+  const openPlate=(id)=>{setSelected(id);setView("detail");};
+  const goIssueWith=(plate)=>{setPreScan(plate);setView("issue");};
+
+  if(!authed) return <Login onLogin={()=>setAuthed(true)} />;
+
+  const selPlate = plates.find(p=>p.id===selected);
+  const [title,crumb]=TITLES[view]||TITLES.dashboard;
+
+  return (
+    <div className="app">
+      <Sidebar view={view==="detail"?"plates":view} setView={(v)=>{setView(v);setPreScan(null);}} onLogout={()=>setAuthed(false)} />
+      <div className="main">
+        <div className="topbar">
+          <div><h2>{title}</h2></div>
+          <div className="crumb">&nbsp;— {crumb}</div>
+          <div className="spacer"></div>
+          <button className="pill-scan" onClick={()=>{setPreScan(null);setView("issue");}}>⚡ Quick Scan</button>
+        </div>
+        <div className="content">
+          {view==="dashboard" && <Dashboard plates={plates} openPlate={openPlate} />}
+          {view==="plates" && <Plates plates={plates} openPlate={openPlate} />}
+          {view==="issue" && <IssueReturn plates={plates} onIssue={issuePlate} onReturn={returnPlate} preScan={preScan} />}
+          {view==="detail" && selPlate && <PlateDetail plate={selPlate} back={()=>setView("plates")} onIssue={goIssueWith} onReturn={returnPlate} />}
+        </div>
+      </div>
+      {toast && <div className="toast"><span className="tk">✓</span>{toast}</div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
